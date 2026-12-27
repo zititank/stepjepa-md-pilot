@@ -12,6 +12,22 @@ The published numbers are diagnostics on GSM8k-Aug after 3000 updates, seed 0. A
 
 The published GPU jobs ran on an RTX 5090.
 
+## Two pilot plots
+
+K=4, seed 0, arm A, 3000 updates, still epoch 1. Diagnostic plots, not Table 14. More figures: `RESULTS.md`.
+
+### Concat JEPA halves
+
+![Concat JEPA halves: intermediate vs final](plots/concat_jepa_halves_pilot.png)
+
+The model tries to guess two hidden states: a middle layer and the last layer. This is logged JEPA loss, not accuracy. The middle-layer guess fell a lot (0.1400 at step 3000). The last-layer guess stayed near 1 (1.0143). A smaller middle-layer number can look like the model got better at math. The next plot shows why that reading is incomplete.
+
+### Probe A NMSE and target variance
+
+![Probe A NMSE and target variance](plots/probe_a_nmse.png)
+
+This is Probe A on the frozen concat 3K checkpoint: teacher-forced val, n=494. The middle-layer answers barely vary (target variance 0.0422), so raw error looks small (MSE 0.1612). Divide error by that small variance and NMSE is 3.821. NMSE above 1 means the guess is worse than predicting that half's mean. The last layer varies more (variance 1.3418, MSE 1.0725) and NMSE is 0.799. Fused NMSE is 0.891. Intermediate JEPA looks easier because those targets have lower variance. This does not say the intermediate branch is useless, and it does not say MD improved accuracy.
+
 ## Fairness
 
 Vanilla and concat use the same GSM8k-Aug splits, seed 0, microbatch 32 × accumulation 4 = 128, float32, pretok row counts 385246 / 494, and the same val IDs. Concat adds a 73,728-parameter fuse, so full-model init hashes still differ. Vanilla fuses no layers `[3, 8]`.
