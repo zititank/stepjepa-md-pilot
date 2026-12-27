@@ -7,14 +7,20 @@ The published numbers are diagnostics on GSM8k-Aug after 3000 updates, seed 0. A
 ## Three-way story
 
 1. **Backbone.** Pretrained SMDM-AR 19M plus StepJEPA modules, trained on GSM8k-Aug. Default recipe: `K=2`, `md.mode: off`. See `configs/default.yaml`.
-2. **Analysis and intervention.** A matched-budget comparison at `K=4`: vanilla last-layer slots versus concat of layers `[3, 8]` squeezed back to 384-d. After the 3K cap, frozen-checkpoint probes A–E and a geometry diagnostic. Same data, seed, batch, and eval IDs on both jobs.
+2. **Analysis and intervention.** A matched-budget comparison at `K=4`: vanilla last-layer slots versus concat of layers `[3, 8]` squeezed back to 384-d. After the 3K cap, frozen-checkpoint probes A–E and a geometry diagnostic. Same data, seed, batch, and eval IDs on both jobs. Probe C is an inference-time intervention on those frozen weights. It is not a separately trained duplicate-final control.
 3. **Pilot results.** Two 3000-update K=4 jobs, seed 0, still inside epoch 1 of 3009 updates. Diagnostic val EM was 15/494 concat and 11/494 vanilla. Read `RESULTS.md`.
 
 The published GPU jobs ran on an RTX 5090.
 
 ## Fairness
 
-Vanilla and concat use the same GSM8k-Aug splits, seed 0, microbatch 32 × accumulation 4 = 128, float32, pretok row counts 385246 / 494, and the same val IDs. Concat adds a 73,728-parameter fuse, so init hashes differ. Vanilla does not fuse layers `[3, 8]`.
+Vanilla and concat use the same GSM8k-Aug splits, seed 0, microbatch 32 × accumulation 4 = 128, float32, pretok row counts 385246 / 494, and the same val IDs. Concat adds a 73,728-parameter fuse, so full-model init hashes still differ. Vanilla fuses no layers `[3, 8]`.
+
+The published 3K jobs ran before the paired-init fix. Concat fuse construction then consumed torch RNG, so shared later heads did not match vanilla at the same seed. Published seed-0 pretrained init hashes: vanilla `5f05e7db610dce70efcc5810cd0c99873f9f63971243cf4a3923779be1594fb4`, concat `6222416527a2cf4fddca49b67aab0aaad54afade7dc255e087efcc19d8d9e24b`. Those 3K checkpoints were not retrained.
+
+Current code snapshots and restores torch RNG around `MDFuse`. A same-seed rebuild now matches vanilla shared later heads and post-init RNG. Vanilla rebuild hash stays `5f05e7db...4fb4`. The new concat rebuild hash is `ec3e38729933895c2e906d9f78fe82e8736ba6115c17a6945df53922bb563b00`. A retrain with current code is not the published 3K snapshot. The 15/494 vs 11/494 diagnostic is not an MD-only effect.
+
+Paper/original split sizes are 385620 / 500 / 1319. Pretok keeps 385246 train and 494 val after `record_fits`: train drops 374 rows (89 empty gold steps, 170 first-fail step-canvas overflows, 115 first-fail answer-canvas overflows); val drops 6 empty-gold rows and no overflow rows. Test parquet is staged and unused by these results. Details: `REPRODUCE.md`.
 
 ## Hugging Face
 
@@ -38,6 +44,12 @@ Public scientific assets stay on their original Hub repos: [nieshen/SMDM](https:
 | `RESULTS.md` | Pilot tables and money plots |
 | `CODEMAP.md` | File headers |
 | `configs/` | Default recipe vs job configs |
+| `requirements.txt` | Unpinned install list |
+| `requirements.lock.txt` | Local CPU interpreter lock. Not the 5090 train freeze. |
+| `environment_local.json` | Local CPU versions |
+| `environment_3k_hosts.json` | Versions recorded by the 3K / 5090 artifacts |
+| `results/filter_counts.json` | Pretok skip counts and reasons |
+| `results/fusion_scale/` | Frozen concat token-RMS / pooling-entropy diagnostic |
 | `LICENSE` | MIT |
 
 ## Citations
@@ -57,6 +69,7 @@ WIDER appears here only as a small geometry diagnostic inspired by Hao and Yang.
 python tests/test_pure.py
 python tests/test_shapes.py
 python tests/test_md_jepa.py
+python tests/test_md_init.py
 python tests/test_k4_3k_probe.py
 python tests/test_k4_3k_wider.py
 python train.py --smoke --arm A --max-steps 2

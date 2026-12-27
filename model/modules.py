@@ -1,5 +1,5 @@
 """
-Purpose: StepJEPA pieces beside the shared backbone: pool, halt, masks, role embeddings.
+Purpose: StepJEPA pieces beside the shared backbone: pool, halt, masks, role embeddings. MD fuse init restores torch RNG so same-seed later heads match vanilla.
 Inputs: Hidden states and config.
 Outputs: Pooled slots, halt scores, and attention masks.
 """
@@ -66,7 +66,13 @@ class StepJEPAModules(nn.Module):
         # Vanilla and MD both keep a 384-d JEPA slot. MD fuse lives only off the off path.
         self.W_in = nn.Linear(d, d, bias=False)
         self.W_out = nn.Linear(d, d, bias=False)
-        self.md_fuse = None if self.md_mode == "off" else MDFuse(d)
+        # Isolate fuse init so shared later heads keep the vanilla RNG stream.
+        if self.md_mode == "off":
+            self.md_fuse = None
+        else:
+            rng_state = torch.get_rng_state()
+            self.md_fuse = MDFuse(d)
+            torch.set_rng_state(rng_state)
         self.roles = RoleEmbeddings(d)
         self.pool_queries = nn.Parameter(torch.randn(k, d) * 0.02)
         self.draft_vectors = nn.Parameter(torch.randn(k, d) * 0.02)

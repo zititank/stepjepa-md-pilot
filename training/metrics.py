@@ -1,7 +1,11 @@
 """
-Purpose: GSM8k exact numeric match and format checks.
+Purpose: GSM8k exact numeric match and format checks. Last-number contract.
 Inputs: Predicted text and gold answer.
 Outputs: Hit flags and extracted numbers.
+parse_number strips '$', finds every NUM_RE match, and returns the last match
+as Decimal after removing thousands commas. Gold uses the same parser.
+NUM_RE accepts an optional sign, comma-grouped or plain digits, and an optional
+decimal. Fractions, times, and scientific notation are not parsed as units.
 """
 
 from __future__ import annotations

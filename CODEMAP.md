@@ -107,7 +107,7 @@ This page gathers those headers.
 
 ## `model/modules.py`
 
-- Purpose: StepJEPA pieces beside the shared backbone: pool, halt, masks, role embeddings.
+- Purpose: StepJEPA pieces beside the shared backbone: pool, halt, masks, role embeddings. MD fuse init restores torch RNG so same-seed later heads match vanilla.
 - Inputs: Hidden states and config.
 - Outputs: Pooled slots, halt scores, and attention masks.
 
@@ -164,6 +164,12 @@ This page gathers those headers.
 - Purpose: WIDER-style geometry on frozen K=4 3K predicted trajectories. Not a WIDER reproduction.
 - Inputs: 3K checkpoints, pretok val, CUDA.
 - Outputs: runs/k4_3k_wider/ rank, D_dom, prefix, and NMI JSON.
+
+## `probes/k4_3k_fusion_scale.py`
+
+- Purpose: Frozen concat fusion-scale diagnostic. Does not retrain. Not Table 14.
+- Inputs: Local concat 3K checkpoint and pretok val. CPU is enough. Does not download.
+- Outputs: runs/k4_3k_fusion_scale/summary.json with token RMS, pooling entropy, and ell-norm sensitivity.
 
 ## `probes/metrics.py`
 
@@ -291,6 +297,12 @@ This page gathers those headers.
 - Inputs: Concat and off configs.
 - Outputs: Pass/fail on stdout.
 
+## `tests/test_md_init.py`
+
+- Purpose: Paired init. Same seed matches vanilla and concat shared heads and RNG.
+- Inputs: Default off config and K=4 concat.
+- Outputs: Pass/fail on stdout.
+
 ## `tests/test_md_verify.py`
 
 - Purpose: Cheap MD concat checks: per-depth LN stats, autograd, vanilla identity.
@@ -377,7 +389,7 @@ This page gathers those headers.
 
 ## `training/metrics.py`
 
-- Purpose: GSM8k exact numeric match and format checks.
+- Purpose: GSM8k exact numeric match and format checks. Last-number contract.
 - Inputs: Predicted text and gold answer.
 - Outputs: Hit flags and extracted numbers.
 

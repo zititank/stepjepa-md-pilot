@@ -26,6 +26,8 @@ Linear CKA(ell, L) = 0.214. Mean canonical correlation = 0.464.
 
 ## C. Inference-time counterfactuals
 
+These rows replace or shuffle tensors on the frozen 3K concat checkpoint. They are not separately trained controls. `md.mode: duplicate_final` exists in code and was not trained for this comparison. A small shuffled-ell change does not prove the intermediate branch is intrinsically useless.
+
 | Condition | jepa_384 | val EM |
 | --- | --- | --- |
 | full | 0.6168 | 15/494 |

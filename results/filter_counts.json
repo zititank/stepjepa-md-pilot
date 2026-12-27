@@ -1,0 +1,43 @@
+{
+  "source_hub": "whynlp/gsm8k-aug",
+  "revision": "62440e946e84a628b900b1777447cb06e31cad94",
+  "paper_or_original_counts": {"train": 385620, "validation": 500, "test": 1319},
+  "filter": "data.gsm8k_aug.record_fits during pretok. Empty gold_steps, or canvas overflow. truncation is reject. Questions are not length-filtered.",
+  "canvases": {"L_s": 40, "L_a": 10, "cot_token_cap": 256, "eos_counted": true},
+  "live_pretok": {"train": 385246, "validation": 494},
+  "skipped": {
+    "train": {
+      "total": 374,
+      "empty_gold_steps": 89,
+      "first_fail_step_overflow": 170,
+      "first_fail_answer_overflow": 115,
+      "any_step_overflow": 170,
+      "any_answer_overflow": 135,
+      "any_cot_overflow": 1,
+      "s0_overflow": 0
+    },
+    "validation": {
+      "total": 6,
+      "empty_gold_steps": 6,
+      "ids": [
+        "validation-89",
+        "validation-186",
+        "validation-327",
+        "validation-411",
+        "validation-445",
+        "validation-468"
+      ],
+      "canvas_overflow": 0
+    },
+    "test": {
+      "staged": true,
+      "used_for_published_3k_results": false,
+      "total_if_filtered": 19,
+      "empty_gold_steps": 18,
+      "answer_overflow": 1,
+      "answer_overflow_id": "test-611",
+      "kept_if_filtered": 1300
+    }
+  },
+  "note": "The 3K jobs trained and scored pretok train 385246 and pretok val 494. Test parquet is staged and unused by these results. Recount used the local parquet, official tokenizer, and record_fits. Live pretok cache IDs matched that recount."
+}

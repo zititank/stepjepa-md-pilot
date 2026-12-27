@@ -1,0 +1,32 @@
+{
+  "role": "published 3K train and later 5090 probe hosts, from existing artifacts",
+  "bitwise_gpu_reproducibility_claimed": false,
+  "train_3k": {
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch_stdout": "2.14.1+cu132",
+    "python": null,
+    "driver": null,
+    "cuda_toolkit": null,
+    "note": "3K stdout printed torch CUDA build and GPU name. Python, driver, and a pip freeze were not written by the 3K manifests.",
+    "sources": [
+      "published concat 3K stdout: torch CUDA build and GPU name",
+      "published vanilla 3K stdout: torch CUDA build and GPU name"
+    ]
+  },
+  "probe_5090": {
+    "python": "3.12.16 (main, Oct 26 2026, 11:37:43) [GCC 15.3.0]",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu132",
+    "gpu_name": "NVIDIA GeForce RTX 5090",
+    "driver": null,
+    "source": "published probe environment.json"
+  },
+  "wider_5090": {
+    "python": "3.12.16 (main, Oct 26 2026, 11:37:43) [GCC 15.3.0]",
+    "platform": "Linux-6.10.0-hiveos-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu132",
+    "gpu_name": "NVIDIA GeForce RTX 5090",
+    "driver": null,
+    "source": "published WIDER-style geometry environment.json"
+  }
+}
