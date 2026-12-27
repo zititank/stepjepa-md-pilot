@@ -33,6 +33,8 @@ Public artifacts for this pilot:
 - Probes A–E: [Bogdan-zititank/e003-k4-3k-probe](https://huggingface.co/datasets/Bogdan-zititank/e003-k4-3k-probe)
 - Geometry diagnostic: [Bogdan-zititank/e003-k4-3k-wider](https://huggingface.co/datasets/Bogdan-zititank/e003-k4-3k-wider)
 
+Some Hub dataset pages may show a viewer cast/schema error; files remain downloadable. Use parquet download or `datasets.load_dataset`.
+
 Public scientific assets stay on their original Hub repos: [nieshen/SMDM](https://huggingface.co/nieshen/SMDM), [TinyLlama tokenizer](https://huggingface.co/TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T), [whynlp/gsm8k-aug](https://huggingface.co/datasets/whynlp/gsm8k-aug).
 
 ## What to read
@@ -50,6 +52,8 @@ Public scientific assets stay on their original Hub repos: [nieshen/SMDM](https:
 | `environment_3k_hosts.json` | Versions recorded by the 3K / 5090 artifacts |
 | `results/filter_counts.json` | Pretok skip counts and reasons |
 | `results/fusion_scale/` | Frozen concat token-RMS / pooling-entropy diagnostic |
+| `results/probe/` | Frozen-checkpoint probes A–E |
+| `results/wider/` | Geometry diagnostic on the frozen 3K checkpoints |
 | `LICENSE` | MIT |
 
 ## Citations

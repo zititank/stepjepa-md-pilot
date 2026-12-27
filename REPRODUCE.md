@@ -30,6 +30,8 @@ Full local package pins: `requirements.lock.txt`. Machine-readable copies: `envi
 
 ## 2. Public assets
 
+`scripts/download_assets.sh` needs the `hf` CLI on PATH.
+
 ```bash
 bash scripts/download_assets.sh
 ```

@@ -2,7 +2,7 @@
 
 Pilot diagnostic. Short 3000-update run, not a finished full training run.
 
-Numbers below are copied from the frozen 3K concat checkpoint, pretok val n=494, unless a row says otherwise.
+A–C numbers below are copied from the frozen 3K concat checkpoint on pretok val n=494. D is a train-split diagnostic, n=256. E is a same-host timed train loop, not a val measurement.
 
 ## A. Half JEPA health
 
@@ -36,6 +36,8 @@ These rows replace or shuffle tensors on the frozen 3K concat checkpoint. They a
 
 ## D. Diagnostic branch-gradient cosine, 3K concat
 
+Train split, 8 microbatches of 32, n=256. Not pretok val n=494.
+
 | Group | cosine |
 | --- | --- |
 | all_trainable | 0.098 |
@@ -45,6 +47,8 @@ These rows replace or shuffle tensors on the frozen 3K concat checkpoint. They a
 | predictor_heads | -0.172 |
 
 ## E. Same-host update cost
+
+Same-host timed train loop. Not pretok val n=494, and not a 3000-update clock.
 
 | Job | mean step s | peak reserved GiB |
 | --- | --- | --- |

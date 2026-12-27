@@ -74,7 +74,7 @@ C: duplicate-final fused JEPA +0.0235; shuffled ell +0.0029; EM stays 15/494.
 
 Probe C is an inference-time intervention on the frozen 3K concat checkpoint. Duplicate-final and shuffled-ell here replace or shuffle tensors at eval. They are not separately trained controls. The small shuffled-ell JEPA change means this frozen predictor did not move much when example-specific layer-3 content was swapped. It does not show that the intermediate branch is intrinsically useless. `md.mode: duplicate_final` already exists in code and was not trained for this 3K comparison. A train-time duplicate-final control would be a stronger test of multi-depth information versus adding a fusion pathway. That train was not run.
 
-D at 3K: backbone LoRA cosine 0.221; predictor-head cosine −0.172.
+D at 3K, train split n=256: backbone LoRA cosine 0.221; predictor-head cosine −0.172.
 
 E same-host timed loop: concat mean step 16.128 s, vanilla 15.882 s. Not a 3000-update clock.
 
