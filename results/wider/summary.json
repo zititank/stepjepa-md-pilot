@@ -1,0 +1,46 @@
+{
+  "pilot_diagnostic": true,
+  "diagnostic": true,
+  "phase": "all",
+  "identity_ok": true,
+  "jobs": {
+    "concat": {
+      "identity_ok": true,
+      "n": 494,
+      "n_T1": 10,
+      "n_exact": 15,
+      "halt_step_hist": {
+        "1": 10,
+        "2": 195,
+        "3": 140,
+        "4": 83,
+        "5": 42,
+        "6": 15,
+        "7": 5,
+        "8": 4
+      }
+    },
+    "vanilla": {
+      "identity_ok": true,
+      "n": 494,
+      "n_T1": 7,
+      "n_exact": 11,
+      "halt_step_hist": {
+        "1": 7,
+        "2": 130,
+        "3": 141,
+        "4": 87,
+        "5": 61,
+        "6": 25,
+        "7": 8,
+        "8": 13,
+        "9": 8,
+        "10": 7,
+        "11": 6,
+        "12": 1
+      }
+    }
+  },
+  "include_z0_primary": false,
+  "higher_rank_is_not_better_reasoning": true
+}

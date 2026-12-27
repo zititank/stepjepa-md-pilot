@@ -1,0 +1,8 @@
+torch
+pyyaml
+safetensors
+tokenizers
+transformers
+pyarrow
+huggingface_hub
+numpy

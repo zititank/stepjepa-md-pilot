@@ -1,0 +1,10 @@
+runs/
+data/cache/
+data/gsm8k-aug/
+weights/
+assets/
+__pycache__/
+*.pyc
+*.pt
+*.safetensors
+.cache/

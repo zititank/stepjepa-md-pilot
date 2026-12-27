@@ -1,0 +1,2 @@
+Pilot diagnostic. Short 3000-update run, not a finished full training run.
+Frozen-checkpoint probes on the 3000-update K=4 weights. No retrain.

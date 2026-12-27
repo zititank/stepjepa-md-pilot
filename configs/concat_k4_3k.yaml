@@ -1,0 +1,154 @@
+# Purpose: Concat MD K=4 3000-update pilot. layers [3, 8]. Same data, seed, and batch as vanilla.
+# Inputs: public SMDM 19M weights, TinyLlama tokenizer, GSM8k-Aug parquet.
+# Outputs: consumed by train.py, evaluate.py, and probes.
+# Public file checksums live in REPRODUCE.md.
+experiment_id: E-003
+dataset_id: GSM8k-Aug
+label: md_concat_k4_3k
+# Paper GSM8k 19M published scores. This package is a 3000-update pilot, not those scores.
+target_scores:
+  StepJEPA: "26.2+/-0.9"
+  ExplicitCoT: "36.0+/-0.5"
+  DirectAnswer: "15.0+/-1.6"
+
+arms: [A, B, C, DirectAnswer]
+seeds:
+  A: [0, 1, 2]
+  B: [0, 1, 2]
+  C: [0, 1, 2]
+  DirectAnswer: [0]
+
+checkpoint:
+  # Frozen upstream artifacts. Do not float to Hub main/latest.
+  hub_id: nieshen/SMDM
+  filename: ar_safetensors/ar-19M-10e18.safetensors
+  config_name: Diff_LLaMA_19M
+  n_layer: 8
+  n_head: 6
+  n_embd: 384
+  intermediate_size: 1536
+  vocab_size: 32000
+  block_size: 2048
+  rms_eps: 1.0e-5
+  rope_base: 10000
+  bos_token_id: 1
+  eos_token_id: 2
+  pad_token_id: 2  # ASSUMPTION. Tokenizer pad is unset. Never use 32000.
+  forbidden_pad_id: 32000
+  tokenizer_id: TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T  # frozen; LLaMA family
+  add_bos: false  # ASSUMPTION
+
+lora:
+  r: 128  # frozen Appendix E / Table 16
+  alpha: 32  # frozen Appendix E / Table 16
+  scaling: alpha_over_r
+  target_modules: [attn.attn, attn.proj, mlp.swiglu.w1, mlp.swiglu.w2, mlp.swiglu.w3]
+  dropout: 0.1  # ASSUMPTION
+  bias: none
+  freeze_base: true
+
+stepjepa:
+  K: 4  # JOB: concat K=4 3K pilot. Default configs/default.yaml stays K=2.
+  M: 2  # DECISION. Refined recipe. The main paper score table does not specify this.
+  S_ro: 3  # DECISION. Refined recipe. Three outer passes.
+  d: 384
+  J: 16
+  rope: compact
+  # DECISION reconstruction: pos(z_{t,k}) = |x| + δ + (t-1)K + (k-1)
+  # t,k 1-based. Train δ ~ Uniform{0,...,16}. Infer δ = 0. No abs. step embeddings.
+  compact_index: consecutive_latent_slots
+  gap_jitter: 0
+  head_lr_multiplier: 0.25
+  head_lr_parameters: [W_in, W_out, role_embeddings, pool_queries, draft_vectors, halt_head, md_fuse]
+  pool_ln_epsilon: 1.0e-5  # ASSUMPTION
+  halt_pool: mean  # ASSUMPTION
+
+md:
+  # Default off keeps current StepJEPA: final-only 384-d latents. No MD fuse.
+  # concat: pool [ell, L], shared squeeze 384->192, concat back to 384.
+  # duplicate_final: squeeze-concat [Z^(L); Z^(L)] with the same fuse.
+  # Layers are 1-based residuals after blocks h[0]..h[7].
+  # Intermediate ell is the raw residual after block ell, before ln_f.
+  # Final L=8 stays after ln_f, matching today's encoder tap.
+  mode: "concat"  # JOB: matched-budget squeeze-concat. Default configs/default.yaml stays off.
+  layers: [3, 8]
+
+canvases:
+  L_s: 40
+  L_a: 10
+  cot_token_cap: 256
+  pad_side: right
+  truncation: reject
+
+losses:
+  lambda_j_peak: 1.0
+  lambda_j_ramp_steps: 3000
+  lambda_j_B: 0.0
+  w_dec: 1.0
+  w_cot: 1.0
+  alpha_g: 0.5
+  p_ro: 0.35  # DECISION. Live pretok clock: linear ramp 0 → 0.35 over the first 50% of 30090 updates (step 15045). Paper yaml split would be 30120 / 15060.
+  p_drop: 0.0  # ASSUMPTION
+  tau: 0.5
+  sigreg_predicted: true  # DECISION retained. Provisional for exact 19M confirmation.
+  sigreg_D_u: 256
+  sigreg_grid: 17
+  sigreg_interval: [-4.0, 4.0]
+  # Appendix A pass-summation: gold rec/ans on base; JEPA/pdec/done/ans on final rollout; pass 2 no loss.
+  # CONFLICT CONF-05 with Algorithm 1 remains visible.
+  jepa_on_pass_3_only: true
+  pass_2_has_no_loss: true
+  gold_rec_and_gold_ans_on_base_pass: true
+
+optimizer:
+  name: AdamW
+  lr: 0.001
+  weight_decay: 0.1  # DECISION. Keep 0.1. Table 16 prints the pair 0.1/0.01.
+  beta1: 0.9  # ASSUMPTION
+  beta2: 0.999
+  epsilon: 1.0e-8  # ASSUMPTION
+  grad_clip: 2.0
+  effective_batch: 128
+  # SIGReg is computed on each physical micro-batch of 32, not on the accumulated 128.
+  microbatch: 32
+  grad_accumulation: 4
+
+schedule:
+  name: cosine_with_linear_warmup
+  warmup_steps: 900  # DECISION. Keep 900. Table 16 prints the pair 900/234.
+  cosine_floor: 0.0  # ASSUMPTION
+  epochs: 10
+  drop_last: true  # paper 385620 // 128 = 3012 updates/epoch; live pretok 385246 // 128 = 3009
+
+dataset:
+  source_hub: whynlp/gsm8k-aug  # ASSUMPTION schema host
+  n_train: 385620
+  n_val: 500
+  n_test: 1319
+  s0: "start ."
+  schema: [question, steps, answer]  # ASSUMPTION
+  fixture: data/fixture.jsonl
+
+evaluation:
+  # Retained stand-ins. Gold length trains halt only; eval halt stays learned.
+  T_max: 16  # ASSUMPTION retained
+  answer_match: exact_numeric
+  numeric_extractor: last_number  # ASSUMPTION retained
+  halt: learned  # p_done > tau, else T_max
+  selection_split: val
+  n_test: 1319
+
+runtime:
+  precision: float32  # bf16 autocast is wired; not accepted until FP32 comparison
+  activation_checkpoint: true  # fallback: false stores activations without transformer-block recompute
+  skip_padded_predictor: true  # fallback: false restores the original full-batch predictor loop
+  # Dropout-on pad-skip changes the LoRA dropout RNG stream: padded predictor forwards no longer run.
+  encode_valid_steps: true  # gather valid step canvases; false restores padded empty encodes
+  csv_flush_every: 20
+  length_bucket: false  # DECISION. Shuffle, then chunk. Missing key defaults to false.
+  microbatch_cap: 32  # keep. SIGReg stays on the physical micro-batch.
+
+paths:
+  runs: runs
+  weights: weights/ar-19M-10e18.safetensors
+  tokenizer_dir: assets/tokenizer

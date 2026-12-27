@@ -1,0 +1,2 @@
+Pilot diagnostic. Short 3000-update run, not a finished full training run. Not a WIDER reproduction.
+Higher rank is not better reasoning.

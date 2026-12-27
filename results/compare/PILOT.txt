@@ -1,0 +1,2 @@
+Pilot diagnostic. Short 3000-update run, not a finished full training run.
+These tables describe two 3000-update K=4 jobs, seed 0, still inside epoch 1.
